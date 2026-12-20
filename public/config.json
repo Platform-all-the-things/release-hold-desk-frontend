@@ -1,0 +1,9 @@
+{
+  "apiBaseUrl": "",
+  "stage": "credit",
+  "availableStages": ["credit"],
+  "theme": "themeA",
+  "mockMode": false,
+  "actor": "",
+  "environment": "local"
+}
