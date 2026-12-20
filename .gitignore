@@ -1,0 +1,11 @@
+node_modules/
+/dist/
+coverage/
+.env
+.env.local
+.governance/
+.foundation-cluster/
+charts/*/charts/
+charts/*/Chart.lock
+*.tgz
+.DS_Store

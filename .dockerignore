@@ -1,0 +1,14 @@
+.git
+.github
+.governance
+.foundation-cluster
+node_modules
+dist
+coverage
+charts
+scripts
+test
+README.md
+LICENSE
+SECURITY.md
+CONTRIBUTING.md

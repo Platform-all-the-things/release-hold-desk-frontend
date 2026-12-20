@@ -1,0 +1,97 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  image:
+    # Native multi-arch buildx build (linux/amd64 and linux/arm64) and read-only smoke run; nothing pushed.
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build
+        run: docker buildx build --load -t candidate:ci .
+      - name: Smoke run
+        run: |
+          docker run -d --name candidate \
+            --read-only --tmpfs /tmp:size=64m \
+            --cap-drop ALL --security-opt no-new-privileges:true \
+            -p 8080:8080 \
+            -e API_BASE_URL=https://backend.example.internal \
+            -e HOLD_STAGE=credit \
+            candidate:ci
+          for _ in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8080/healthz && curl -fsS http://127.0.0.1:8080/config.json | grep -q '"stage": "credit"'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs candidate; exit 1
+
+  charts:
+    uses: Platform-all-the-things/governance-org/.github/workflows/helm-chart-ci.yml@main
+    with:
+      governance-ref: main
+      # Not installed on kind yet: the image digest is stamped at release time.
+      kind-install: false
+      extra-check: scripts/guard-checks.sh
+
+  vendored-chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check vendored platform-service drift
+        run: ./scripts/check-vendored.sh
+
+  forbidden-terms:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Platform-all-the-things/governance-org
+          path: .governance
+          persist-credentials: false
+      - name: Forbidden terms, secret scan, licence
+        run: |
+          python3 .governance/lint/forbidden_terms.py .
+          python3 .governance/lint/baseline_scan.py .
+          python3 .governance/lint/check_licence.py .
+
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.7@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9
+        with:
+          args: -color
