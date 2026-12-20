@@ -1,0 +1,21 @@
+# Documented Trivy vulnerability ignore list for release-hold-desk-frontend (capability 3.4 / S4.4).
+# Policy enforced by scripts/validate_trivyignore.py:
+#   - Every entry must specify id, paths (scoped, never a blanket ignore), expired_at (YYYY-MM-DD, <= 180 days),
+#     and a non-empty statement explaining why the finding is unreachable or mitigated.
+vulnerabilities:
+  - id: CVE-2026-111497
+    paths:
+      - "/scan/image.tar (alpine 3.21.3)"
+    expired_at: 2027-03-20
+    statement: >-
+      brotli-libs 1.1.0-r2 is bundled inside the pinned nginxinc/nginx-unprivileged:1.27-alpine base image.
+      release-hold-desk-frontend serves static SPA assets over HTTP behind cluster ingress/gateway without
+      decompressing untrusted client brotli streams. Tracked for base image digest refresh within 90 days.
+  - id: CVE-2026-31789
+    paths:
+      - "/scan/image.tar (alpine 3.21.3)"
+    expired_at: 2027-03-20
+    statement: >-
+      libcrypto3/libssl3 3.3.3-r0 are bundled inside the pinned nginxinc/nginx-unprivileged:1.27-alpine base
+      image. TLS terminates at the gateway rather than inside the unprivileged static-asset container on port
+      8080. Tracked for base image digest refresh within the 90-day exception window.
