@@ -21,6 +21,26 @@ else
   MOCK_JSON="false"
 fi
 
+case "$APP_THEME" in
+  themeA|themeB)
+    ;;
+  *)
+    printf 'WARN: unsupported APP_THEME "%s"; falling back to themeA\n' "$APP_THEME" >&2
+    APP_THEME="themeA"
+    ;;
+esac
+
+if [ "$APP_ENVIRONMENT" = "production" ]; then
+  if [ "$MOCK_JSON" = "true" ]; then
+    printf 'ERROR: MOCK_MODE=true is forbidden when APP_ENVIRONMENT=production\n' >&2
+    exit 1
+  fi
+  if [ -n "$DEFAULT_ACTOR" ]; then
+    printf 'ERROR: DEFAULT_ACTOR must be empty when APP_ENVIRONMENT=production\n' >&2
+    exit 1
+  fi
+fi
+
 # Build JSON array from comma-separated HOLD_AVAILABLE_STAGES.
 STAGES_JSON=""
 OLD_IFS="$IFS"
