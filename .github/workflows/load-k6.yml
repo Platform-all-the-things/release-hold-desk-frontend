@@ -1,0 +1,22 @@
+name: load-k6
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  k6-load:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build container image
+        run: docker buildx build --load -t candidate:k6 .
+      - name: Run k6 load and negative threshold tests
+        run: ./scripts/run-k6.sh candidate:k6
