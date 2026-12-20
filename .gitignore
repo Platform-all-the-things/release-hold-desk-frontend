@@ -9,3 +9,6 @@ charts/*/charts/
 charts/*/Chart.lock
 *.tgz
 .DS_Store
+
+playwright-report/
+test-results/
