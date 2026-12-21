@@ -44,6 +44,7 @@ fi
 # Build JSON array from comma-separated HOLD_AVAILABLE_STAGES.
 STAGES_JSON=""
 OLD_IFS="$IFS"
+# nosemgrep: bash.lang.security.ifs-tampering.ifs-tampering -- IFS is set only for the comma split below and restored after the loop
 IFS=","
 for raw_stage in $HOLD_AVAILABLE_STAGES; do
   trimmed="$(printf '%s' "$raw_stage" | tr -d '[:space:]')"
@@ -56,6 +57,7 @@ for raw_stage in $HOLD_AVAILABLE_STAGES; do
     fi
   fi
 done
+# nosemgrep: bash.lang.security.ifs-tampering.ifs-tampering -- IFS is restored from OLD_IFS straight after the loop
 IFS="$OLD_IFS"
 
 if [ -z "$STAGES_JSON" ]; then
