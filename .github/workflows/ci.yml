@@ -53,20 +53,15 @@ jobs:
 
   charts:
     uses: Platform-all-the-things/governance-org/.github/workflows/helm-chart-ci.yml@main
+    permissions:
+      contents: read
+      packages: read
     with:
+      registry-login: true
       governance-ref: main
       # Not installed on kind yet: the image digest is stamped at release time.
       kind-install: false
       extra-check: scripts/guard-checks.sh
-
-  vendored-chart:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Check vendored platform-service drift
-        run: ./scripts/check-vendored.sh
 
   forbidden-terms:
     runs-on: ubuntu-latest

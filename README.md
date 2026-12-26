@@ -99,7 +99,7 @@ docker run --rm --read-only --tmpfs /tmp:size=64m \
 
 ## Deploy (Helm)
 
-`charts/hold-desk-frontend` builds on the shared `platform-service` library chart (vendored, see `charts/platform-service/VENDORED.md`).
+`charts/hold-desk-frontend` builds on the shared `platform-service` library chart (pulled from `oci://ghcr.io/platform-all-the-things/charts`, a private package: CI logs in with the workflow token, so this repo needs Read on the package; locally run `helm registry login ghcr.io` first).
 
 ```bash
 helm dependency build charts/hold-desk-frontend
@@ -111,16 +111,10 @@ helm install hold-desk-frontend charts/hold-desk-frontend -n release-hold-desk \
 
 Tiers: `values-local.yaml`, `values-staging.yaml`, `values-production.yaml`.
 
-Verify the vendored library chart has not drifted from `foundation-cluster`:
-
-```bash
-./scripts/check-vendored.sh
-```
-
 ## Releasing
 
 Images are built for `linux/amd64` and `linux/arm64` via GitHub Actions `buildx` and are **not pushed to GHCR from CI**. The chart ships with a placeholder digest (`sha256:0000...`); a release stamps the real image digest before chart publishing.
 
 ## Checks
 
-CI runs unit/component tests and production build, native `amd64` and `arm64` buildx image builds with a read-only smoke test, the `governance-org` Helm render matrix (`helm lint`, `kubeconform`, policy, and `scripts/guard-checks.sh`), vendored chart drift check, `actionlint`, and the org forbidden-terms, secret, and licence scans.
+CI runs unit/component tests and production build, native `amd64` and `arm64` buildx image builds with a read-only smoke test, the `governance-org` Helm render matrix (`helm lint`, `kubeconform`, policy, and `scripts/guard-checks.sh`), `actionlint`, and the org forbidden-terms, secret, and licence scans.
