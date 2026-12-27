@@ -1,2 +1,19 @@
 global:
   environment: staging
+env:
+  - name: PORT
+    value: "8080"
+  - name: API_BASE_URL
+    value: ""
+  - name: BACKEND_UPSTREAM
+    value: "http://hold-desk-backend"
+  - name: HOLD_STAGE
+    value: "credit"
+  - name: HOLD_AVAILABLE_STAGES
+    value: "credit"
+  - name: APP_THEME
+    value: "themeA"
+  - name: MOCK_MODE
+    value: "false"
+  - name: APP_ENVIRONMENT
+    value: "staging"

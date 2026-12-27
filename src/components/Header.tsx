@@ -128,20 +128,22 @@ export function Header({
             </Badge>
           )}
 
-          <Button
-            id="toggle-mock-mode"
-            variant="ghost"
-            size="sm"
-            onClick={onToggleMockMode}
-            aria-pressed={mockMode}
-            title={
-              mockMode
-                ? "Switch from local mock API to configured backend API"
-                : "Switch to built-in mock API for offline review"
-            }
-          >
-            {mockMode ? "Use Live API" : "Use Mock API"}
-          </Button>
+          {environment.toLowerCase() !== "production" && (
+            <Button
+              id="toggle-mock-mode"
+              variant="ghost"
+              size="sm"
+              onClick={onToggleMockMode}
+              aria-pressed={mockMode}
+              title={
+                mockMode
+                  ? "Switch from local mock API to configured backend API"
+                  : "Switch to built-in mock API for offline review"
+              }
+            >
+              {mockMode ? "Use Live API" : "Use Mock API"}
+            </Button>
+          )}
 
           <div className="actor-box" aria-live="polite">
             {editingActor ? (

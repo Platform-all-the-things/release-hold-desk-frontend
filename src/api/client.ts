@@ -31,8 +31,10 @@ async function parseErrorMessage(response: Response): Promise<string> {
 export function createHttpClient(
   apiBaseUrl: string,
   fetchImpl: typeof fetch = fetch,
+  options?: { sendActorHeader?: boolean },
 ): HoldDeskClient {
   const base = apiBaseUrl.replace(/\/+$/, "");
+  const sendActorHeader = options?.sendActorHeader ?? true;
 
   async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await fetchImpl(`${base}${path}`, init);
@@ -71,7 +73,7 @@ export function createHttpClient(
         accept: "application/json",
       };
       const actor = input.actor.trim();
-      if (actor) {
+      if (sendActorHeader && actor) {
         headers["x-forwarded-user"] = actor;
       }
       return request<RecommendationRecord>(
