@@ -24,7 +24,7 @@ interface HoldListProps {
   error: string | null;
   onRefresh: () => void;
   mockMode: boolean;
-  onEnableMockMode: () => void;
+  onEnableMockMode?: () => void;
   nowMs?: number;
 }
 
@@ -192,7 +192,7 @@ export function HoldList({
                 <Button id="retry-load" variant="primary" size="sm" onClick={onRefresh}>
                   Retry
                 </Button>
-                {!mockMode && (
+                {!mockMode && onEnableMockMode && (
                   <Button
                     id="fallback-mock"
                     variant="secondary"

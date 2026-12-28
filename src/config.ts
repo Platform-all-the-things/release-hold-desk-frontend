@@ -63,27 +63,31 @@ export function normalizeConfig(
   options?: { search?: string; defaultMock?: boolean },
 ): RuntimeConfig {
   const search = options?.search ?? "";
+  const environment =
+    typeof raw?.environment === "string" && raw.environment.trim()
+      ? raw.environment.trim()
+      : DEFAULT_CONFIG.environment;
+  const isProd = environment.toLowerCase() === "production";
+
   const baseStage = normalizeStage(raw?.stage);
+  const rawStages = normalizeStages(raw?.availableStages, baseStage);
   const queryStage = readStageQueryOverride(search);
-  const stage = queryStage ?? baseStage;
-  const availableStages = normalizeStages(raw?.availableStages, stage);
+  const stage = queryStage && rawStages.includes(queryStage) ? queryStage : baseStage;
+  const availableStages = rawStages;
 
   const queryTheme = readThemeQueryOverride(search);
   const theme = normalizeTheme(queryTheme ?? raw?.theme, DEFAULT_THEME);
 
-  const queryMock = readMockQueryOverride(search);
-  const mockMode =
-    queryMock !== null
+  const queryMock = isProd ? null : readMockQueryOverride(search);
+  const mockMode = isProd
+    ? false
+    : queryMock !== null
       ? queryMock
       : typeof raw?.mockMode === "boolean"
         ? raw.mockMode
         : Boolean(options?.defaultMock);
 
-  const actor = typeof raw?.actor === "string" ? raw.actor.trim() : "";
-  const environment =
-    typeof raw?.environment === "string" && raw.environment.trim()
-      ? raw.environment.trim()
-      : DEFAULT_CONFIG.environment;
+  const actor = isProd ? "" : typeof raw?.actor === "string" ? raw.actor.trim() : "";
 
   return {
     apiBaseUrl: normalizeBaseUrl(raw?.apiBaseUrl),

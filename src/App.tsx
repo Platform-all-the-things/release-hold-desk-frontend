@@ -17,10 +17,12 @@ interface AppProps {
 }
 
 function defaultClientFactory(config: RuntimeConfig): HoldDeskClient {
-  if (config.mockMode) {
+  if (config.mockMode && config.environment.toLowerCase() !== "production") {
     return createMockClient();
   }
-  return createHttpClient(config.apiBaseUrl);
+  return createHttpClient(config.apiBaseUrl, fetch, {
+    sendActorHeader: config.environment.toLowerCase() === "local",
+  });
 }
 
 export function App({
@@ -28,11 +30,12 @@ export function App({
   clientFactory = defaultClientFactory,
   nowMs,
 }: AppProps) {
+  const isProduction = initialConfig.environment.toLowerCase() === "production";
   const [stage, setStage] = useState(initialConfig.stage);
   const [theme, setTheme] = useState<ThemeId>(initialConfig.theme);
-  const [mockMode, setMockMode] = useState(initialConfig.mockMode);
+  const [mockMode, setMockMode] = useState(isProduction ? false : initialConfig.mockMode);
   const [actor, setActor] = useState(
-    initialConfig.actor || (initialConfig.mockMode ? "kb" : ""),
+    isProduction ? "" : initialConfig.actor || (initialConfig.mockMode ? "kb" : ""),
   );
   const [activeView, setActiveView] = useState<"queue" | "audit">("queue");
 
@@ -147,6 +150,7 @@ export function App({
   }
 
   function handleToggleMockMode() {
+    if (isProduction) return;
     setSessionDecided({});
     setSelectedHoldId(null);
     setActionError(null);
@@ -160,7 +164,7 @@ export function App({
   }
 
   function handleEnableMockMode() {
-    if (mockMode) return;
+    if (isProduction || mockMode) return;
     setSessionDecided({});
     setSelectedHoldId(null);
     setActionError(null);
@@ -270,7 +274,7 @@ export function App({
                 void loadAudit();
               }}
               mockMode={mockMode}
-              onEnableMockMode={handleEnableMockMode}
+              onEnableMockMode={isProduction ? undefined : handleEnableMockMode}
               nowMs={nowMs}
             />
 

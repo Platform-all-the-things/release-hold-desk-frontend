@@ -40,15 +40,37 @@ describe("runtime config", () => {
     expect(cfg).toEqual(DEFAULT_CONFIG);
   });
 
-  it("supports query overrides for mock mode, stage, and theme", () => {
+  it("supports query overrides for mock mode, allowlisted stage, and theme outside production", () => {
     const cfg = normalizeConfig(
-      { stage: "credit", availableStages: ["credit"], theme: "themeA", mockMode: false },
-      { search: "?mock=1&stage=compliance&theme=themeB" },
+      { stage: "credit", availableStages: ["credit", "pricing"], theme: "themeA", mockMode: false },
+      { search: "?mock=1&stage=pricing&theme=themeB" },
     );
     expect(cfg.mockMode).toBe(true);
-    expect(cfg.stage).toBe("compliance");
+    expect(cfg.stage).toBe("pricing");
     expect(cfg.theme).toBe("themeB");
-    expect(cfg.availableStages).toContain("compliance");
-    expect(cfg.availableStages).toContain("credit");
+
+    const blockedStage = normalizeConfig(
+      { stage: "credit", availableStages: ["credit"], theme: "themeA", mockMode: false },
+      { search: "?stage=compliance" },
+    );
+    expect(blockedStage.stage).toBe("credit");
+    expect(blockedStage.availableStages).not.toContain("compliance");
+  });
+
+  it("disables mock mode and actor overrides in production", () => {
+    const cfg = normalizeConfig(
+      {
+        stage: "credit",
+        availableStages: ["credit"],
+        theme: "themeA",
+        mockMode: true,
+        actor: "kb",
+        environment: "production",
+      },
+      { search: "?mock=1&stage=compliance" },
+    );
+    expect(cfg.mockMode).toBe(false);
+    expect(cfg.actor).toBe("");
+    expect(cfg.stage).toBe("credit");
   });
 });
